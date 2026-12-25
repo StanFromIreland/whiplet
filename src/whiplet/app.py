@@ -3,8 +3,8 @@
 from pathlib import Path
 
 import toga
-from rubicon.objc import NSObject, ObjCClass, ObjCProtocol, objc_method, objc_property
-from toga_iOS.libs import NSURL  # Also loads WebKit before looking up its protocol.
+from rubicon.objc import NSObject, ObjCClass, objc_method, objc_property
+from toga_iOS.libs import NSURL
 
 from .bridge import Bridge, page
 from .controller import Controller
@@ -12,7 +12,7 @@ from .ios_bookmarks import FolderBookmarks
 from .ios_files import IOSFiles, install_scene_delegate
 
 
-class WhipletWakeup(NSObject, protocols=[ObjCProtocol("WKScriptMessageHandler")]):
+class WhipletWakeup(NSObject):
     bridge = objc_property(object, weak=True)
 
     @objc_method

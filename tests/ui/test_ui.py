@@ -620,7 +620,7 @@ class InterfaceTests(unittest.IsolatedAsyncioTestCase):
     async def test_offline_typefaces_and_readable_search(self):
         faces = await self.tab.evaluate(
             """async () => {
-              await document.fonts.ready;
+              await Promise.all([...document.fonts].map(f => f.load()));
               return [...document.fonts].map(f => f.status);
             }"""
         )
