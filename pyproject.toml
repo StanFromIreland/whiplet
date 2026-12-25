@@ -1,0 +1,46 @@
+[project]
+name = "whiplet"
+version = "0.1.0"
+description = "A pocket Python editor and interactive shell for iPhone and iPad"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Stan Ulbrych" }]
+license-files = ["LICENSE"]
+
+[tool.briefcase]
+project_name = "Whiplet"
+bundle = "org.ulbrych.stan"
+
+[tool.briefcase.app.whiplet]
+formal_name = "Whiplet"
+sources = ["src/whiplet"]
+test_sources = ["tests"]
+icon = "resources/whiplet"
+
+[tool.briefcase.app.whiplet.iOS]
+# Briefcase copies tests/ as a package for tests.whiplet. These suites
+# depend on Playwright or the source checkout and never run inside the app.
+cleanup_paths = [
+    "{app.formal_name}/app/tests/ui",
+    "{app.formal_name}/app/tests/ios/host",
+]
+requires = ["toga-iOS==0.6.0", "rubicon-objc==0.6.0", "fonttools==4.69.1"]
+min_os_version = "17.0"
+build = "1"
+info.UIFileSharingEnabled = true
+info.LSSupportsOpeningDocumentsInPlace = true
+
+# The system type covers .py files. Whiplet edits documents without claiming ownership.
+[[tool.briefcase.app.whiplet.iOS.info.CFBundleDocumentTypes]]
+CFBundleTypeName = "Python Script"
+CFBundleTypeRole = "Editor"
+LSHandlerRank = "Alternate"
+LSItemContentTypes = ["public.python-script"]
+
+[tool.ruff]
+line-length = 96
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]

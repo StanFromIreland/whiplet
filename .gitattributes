@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+src/whiplet/assets/editor.css linguist-generated=true -diff
+src/whiplet/assets/editor.js linguist-generated=true -diff
+src/whiplet/assets/*licenses.txt linguist-vendored=true

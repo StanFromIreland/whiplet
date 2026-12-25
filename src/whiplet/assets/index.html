@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{digest}}'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>Whiplet</title>
+  <style>{{style}}</style>
+</head>
+<body>
+<div id="app">
+  <button id="shade" aria-label="Close files" tabindex="-1"></button>
+  <aside id="sidebar" aria-label="Files">
+    <div class="drawer-header">
+      <button id="up" data-icon="ChevronLeft" aria-label="Parent folder" hidden></button>
+      <h2 id="folder-title">Whiplet</h2>
+      <button id="refresh" data-icon="RefreshCw" aria-label="Refresh files"></button>
+      <button id="close-side" data-icon="X" aria-label="Close files"></button>
+    </div>
+    <nav id="ancestors" aria-label="Parent folders" hidden></nav>
+    <input id="filter" type="search" aria-label="Search files" placeholder="Search this folder"
+           spellcheck="false" autocorrect="off" autocapitalize="off">
+    <div id="create-row">
+      <button id="new" data-icon="Plus">New file</button>
+      <button id="new-folder" data-icon="FolderPlus" aria-label="New folder"></button>
+    </div>
+    <nav id="files" aria-label="Open a file"></nav>
+    <div class="drawer-actions">
+      <div id="native-files" hidden>
+        <button id="open-folder" data-icon="FolderOpen">Open folder</button>
+        <button id="open-file" data-icon="FileText">Open file</button>
+        <button id="home" data-icon="X" hidden><span>Close folder</span></button>
+      </div>
+      <button id="settings" data-icon="Settings2">Settings</button>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <button id="show-side" data-icon="Folder" aria-label="Open files" aria-controls="sidebar"></button>
+      <button id="document" aria-label="File actions"><i id="origin" data-icon="FileSymlink" hidden></i><span id="name">Whiplet</span><i data-icon="ChevronDown"></i></button>
+      <button id="saved" aria-label="Save file"></button>
+      <div class="grow"></div>
+      <button id="find" data-icon="Search" aria-label="Find and replace"></button>
+      <button id="menu" data-icon="Ellipsis" aria-label="More actions"></button>
+      <button id="run" data-icon="Play" disabled>Run</button>
+    </header>
+    <div id="panes">
+      <section id="editor-pane" aria-label="Editor">
+        <div id="editor"></div>
+        <div id="empty" hidden><b>No file open</b><button class="primary" data-icon="Plus" id="create-empty">New file</button></div>
+        <div id="tools">
+          <button id="undo" data-icon="Undo2" aria-label="Undo"></button>
+          <button id="redo" data-icon="Redo2" aria-label="Redo"></button>
+          <span class="divider"></span>
+          <div class="keys">
+            <button id="indent" data-icon="IndentIncrease" aria-label="Indent"></button>
+            <button id="outdent" data-icon="IndentDecrease" aria-label="Outdent"></button>
+            <button id="comment" data-icon="Hash" aria-label="Toggle comment"></button>
+            <button data-key=":">:</button>
+            <button data-key="()">()</button>
+            <button data-key="[]">[]</button>
+            <button data-key="{}">{}</button>
+            <button data-key="=">=</button>
+            <button data-key="_">_</button>
+            <button data-key="&quot;&quot;">""</button>
+            <button data-key="''">''</button>
+          </div>
+          <button id="position" title="Go to line">Ln 1, Col 1</button>
+          <button class="dismiss" data-icon="KeyboardOff" aria-label="Hide keyboard"></button>
+        </div>
+      </section>
+      <div id="splitter" role="separator" aria-label="Resize panel" aria-orientation="horizontal" tabindex="0"></div>
+      <section id="console" aria-label="Python console">
+        <div class="shell-header">
+          <div role="tablist" aria-label="Python panel" id="panel-tabs">
+            <button role="tab" id="output-tab" aria-controls="terminal" aria-selected="true">Output</button>
+            <button role="tab" id="repl-tab" aria-controls="terminal" aria-selected="false" tabindex="-1">REPL</button>
+          </div>
+          <span id="version"></span>
+          <span id="state" role="status">Starting</span>
+          <div class="grow"></div>
+          <button id="clear" data-icon="Eraser" aria-label="Clear output"></button>
+          <button id="reset" data-icon="RotateCcw" aria-label="Reset REPL" hidden></button>
+          <button id="expand" data-icon="Maximize2" aria-label="Expand panel"></button>
+          <button id="collapse" aria-controls="terminal" aria-expanded="true" aria-label="Collapse panel"></button>
+        </div>
+        <div id="terminal" role="tabpanel" aria-labelledby="output-tab">
+          <div id="output" class="log" tabindex="0" role="log" aria-label="Script output" aria-live="polite"></div>
+          <div id="transcript" class="log" tabindex="0" role="log" aria-label="REPL transcript" aria-live="polite" hidden></div>
+          <div id="command" hidden>
+            <div id="completions" aria-label="REPL completions" hidden></div>
+            <span id="prompt">&gt;&gt;&gt;</span>
+            <div id="entry">
+              <div id="repl-ink" aria-hidden="true"></div>
+              <textarea rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" id="input" placeholder="Enter Python" aria-label="Python input"></textarea>
+            </div>
+            <button id="prev" data-icon="ArrowUp" aria-label="Previous command"></button>
+            <button id="next" data-icon="ArrowDown" aria-label="Next command"></button>
+            <button id="cancel" data-icon="X" aria-label="Cancel continuation" hidden></button>
+            <button id="eof" aria-label="Send end of file" hidden>EOF</button>
+            <button class="dismiss" data-icon="KeyboardOff" aria-label="Hide keyboard"></button>
+            <button id="send" data-icon="CornerDownLeft" aria-label="Submit"></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-heading">
+    <div class="dialog-bar"><h2 id="modal-heading"></h2><button id="close" data-icon="X" aria-label="Close"></button></div>
+    <div id="content"></div>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</div>
+<script>{{script}}</script>
+</body>
+</html>
