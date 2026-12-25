@@ -206,7 +206,7 @@ def smoke(
             bundle = check_bundle(root, root / APP)["CFBundleIdentifier"]
 
         print("[smoke] Installing Whiplet and checking first launch", flush=True)
-        simctl("install", device, str(root / APP))
+        simctl("install", device, str(root / APP), timeout=300)
         simctl("launch", device, bundle)
         data = Path(simctl("get_app_container", device, bundle, "data"))
         if not data.is_absolute():
