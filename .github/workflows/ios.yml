@@ -53,7 +53,17 @@ jobs:
           mkdir -p build/diagnostics
           .venv-ios/bin/python tools/simulator_smoke.py \
             --family "$FAMILY" --build --test --diagnostics build/diagnostics \
+            --archive dist/Whiplet-simulator.zip \
             2>&1 | tee build/diagnostics/results.txt
+      # The app is universal, so one copy covers both families.
+      - name: Upload the simulator app for Appetize
+        if: ${{ !cancelled() && matrix.family == 'iphone' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/Whiplet-simulator.zip
+          archive: false
+          if-no-files-found: warn
+          retention-days: 7
       - name: Save simulator screenshots and results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

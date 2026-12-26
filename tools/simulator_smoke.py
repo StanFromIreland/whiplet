@@ -108,6 +108,18 @@ def save_screenshot(device: str, image: Path, *, timeout: int = 60) -> None:
         capture.replace(image)
 
 
+def save_archive(app: Path, output: Path) -> None:
+    """Zip the app bundle for a hosted simulator, replacing an earlier archive when complete."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as temp:
+        archive = Path(temp).absolute() / "app.zip"
+        # Like the IPA, keep execution bits and store symlinks as links.
+        subprocess.run(
+            ["zip", "-qry", str(archive), app.name], cwd=app.parent, check=True, timeout=300
+        )
+        archive.replace(output)
+
+
 def save_failure(device: str, folder: Path) -> None:
     """Collect diagnostics from this simulator only, without host logs or environment dumps."""
     with suppress(OSError, ValueError, RuntimeError, subprocess.SubprocessError):
@@ -186,6 +198,7 @@ def smoke(
     family: str = "iphone",
     screenshot: bool = False,
     diagnostics: Path | None = None,
+    archive: Path | None = None,
     build: bool = False,
     test: bool = False,
     timeout: int = 900,
@@ -223,6 +236,11 @@ def smoke(
         for image in images:
             save_screenshot(device, image)
             print(f"[smoke] Saved {image}", flush=True)
+
+        # Test mode overwrites this build, so archive the app that just launched.
+        if archive is not None:
+            save_archive(root / APP, archive)
+            print(f"[smoke] Saved {archive}", flush=True)
 
         # Test mode rebuilds and replaces the normal app on this simulator.
         if test:
@@ -262,6 +280,12 @@ def main(argv: list[str] | None = None) -> None:
         type=Path,
         metavar="PATH",
         help="Save smoke.png after launch. On failure also try to save failure.png and whiplet.log.",
+    )
+    parser.add_argument(
+        "--archive",
+        type=Path,
+        metavar="PATH",
+        help="After the smoke check, zip the normal simulator app for a service like Appetize.",
     )
     args = parser.parse_args(argv)
     try:

@@ -2,16 +2,20 @@
 
 import json
 import plistlib
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import ANY, patch
+from zipfile import ZipFile
 
 from tests.ios.host.bundle_fixture import write_bundle
 from tools import simulator_smoke as smoke
 
+REAL_RUN = subprocess.run
 DEVICE = "5BFC1E08-DA4D-47EB-BFF8-53A0FA20B376"
 EXISTING = "45A41F85-F93B-4421-8762-F57F39B11316"
 PHONE = "com.apple.CoreSimulator.SimDeviceType.iPhone-15"
@@ -63,6 +67,11 @@ class SimulatorSmokeTests(unittest.TestCase):
 
     def execute(self, cmd, **kwargs):
         self.assertTrue(kwargs["check"])
+        if cmd[0] == "zip":
+            self.calls.append(["zip"])
+            if "zip" in self.fail:
+                raise subprocess.CalledProcessError(1, cmd)
+            return REAL_RUN(cmd, **kwargs)
         if cmd[:2] == ["xcrun", "simctl"]:
             action, *args = cmd[2:]
         else:
@@ -146,6 +155,39 @@ class SimulatorSmokeTests(unittest.TestCase):
         self.assertEqual(self.timeouts["build"], 900)
         self.assertNotIn("run", self.actions)
         self.assertTrue((self.root / "build/simulator-smoke.png").is_file())
+
+    @unittest.skipUnless(shutil.which("zip"), "Requires Info-ZIP")
+    def test_archive_holds_the_normal_app_before_test_mode_replaces_it(self):
+        (self.app / "Whiplet").touch()
+        (self.app / "Whiplet").chmod(0o755)
+        (self.app / "link").symlink_to("Whiplet")
+        output = self.root / "dist/Whiplet-simulator.zip"
+        output.parent.mkdir()
+        output.write_bytes(b"old")
+        smoke.main(["--build", "--test", "--archive", str(output)])
+        self.assertLess(self.actions.index("launch"), self.actions.index("zip"))
+        self.assertLess(self.actions.index("zip"), self.actions.index("run"))
+        self.assertEqual(list(output.parent.iterdir()), [output])
+        with ZipFile(output) as archive:
+            self.assertTrue(all(n.startswith("Whiplet.app/") for n in archive.namelist()))
+            info = plistlib.loads(archive.read("Whiplet.app/Info.plist"))
+            self.assertEqual(info["MainModule"], "whiplet")
+            mode = archive.getinfo("Whiplet.app/Whiplet").external_attr >> 16
+            self.assertTrue(mode & 0o111)
+            link = archive.getinfo("Whiplet.app/link").external_attr >> 16
+            self.assertTrue(stat.S_ISLNK(link))
+
+    def test_failed_launch_or_zip_leaves_previous_archive_untouched(self):
+        output = self.root / "Whiplet-simulator.zip"
+        output.write_bytes(b"old")
+        for action in ("launch", "zip"):
+            with self.subTest(action=action):
+                self.fail = {action}
+                self.calls.clear()
+                with self.assertRaises(subprocess.CalledProcessError):
+                    smoke.smoke(self.root, build=True, test=True, archive=output)
+                self.assertEqual(output.read_bytes(), b"old")
+                self.assertEqual(self.actions[-3:], [action, "shutdown", "delete"])
 
     def test_old_screenshot_cannot_mask_a_missing_or_empty_capture(self):
         image = self.root / "build/simulator-smoke.png"
